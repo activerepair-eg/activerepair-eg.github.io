@@ -85,7 +85,8 @@ var LABELS={device:"صورة الجهاز",fault:"صورة العطل",part:"ص�
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML}
 function $(i){return document.getElementById(i)}
 var API='https://script.google.com/macros/s/AKfycbyNAYdWDuPz1TXULE2G6oUrCoZwYs9N7IEtLs94ZktOOwLQAaDe_Akph-JXoHISzxdUpA/exec';
-function api(op,p){p=p||{};p.api=op;return fetch(API+'?'+new URLSearchParams(p).toString()).then(function(r){return r.json()})}
+function CID(){var k=localStorage.getItem('ar_cid');if(!k||!/^[A-Za-z0-9]{12,40}$/.test(k)){var a=new Uint8Array(14);crypto.getRandomValues(a);k=Array.prototype.map.call(a,function(b){return (b%36).toString(36)}).join('')+Date.now().toString(36);localStorage.setItem('ar_cid',k)}return k}
+function api(op,p){p=p||{};p.api=op;try{p.cid=CID()}catch(e){}return fetch(API+'?'+new URLSearchParams(p).toString()).then(function(r){return r.json()})}
 
 function pickD(){}
 setTimeout(function(){$("ds").onchange=function(){$("d").style.display=$("ds").value=="other"?"block":"none"}},0);
