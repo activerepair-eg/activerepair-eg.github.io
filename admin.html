@@ -42,7 +42,7 @@ label{display:block;margin-top:14px;font-size:15px}
 <input type=password id=pw placeholder="كلمة السر" autocomplete=current-password><div class=err id=le></div><button class=btn id=lb onclick="doLogin()">دخول</button>
 <div style="font-size:13px;color:#777;text-align:center;margin-top:10px">هتفضل مسجل دخول على الموبايل ده 30 يوم</div></div>
 <div id=main style="display:none"><div class=card><b>العملاء</b> <button class="btn s" style="width:auto;display:inline-block;padding:6px 14px;margin:0 10px" onclick="load()">تحديث</button><button class="btn" style="margin-bottom:6px" onclick="editC(null)">+ عميل جديد</button><input type=search id=q placeholder="بحث: كود / موبايل / رقم العمارة / عنوان / اسم" oninput="render()" style="margin-top:8px"><label style="font-size:14px;margin-top:6px"><input type=checkbox id=sc onchange="render()"> عرض الملغي</label><div id=dn class=err style="text-align:right;display:none;background:#fff4d6;color:#8a5a00;border-radius:10px;padding:8px;margin-top:8px"></div><div id=qn style="font-size:13px;color:#777;margin:4px 0"></div><div id=list></div></div>
-<div class=card id=ed style="display:none"><div id=et style="font-weight:bold"></div>
+<div class=card id=ed style="display:none"><div id=et style="font-weight:bold"></div><div id=stbox style="display:none"></div>
 <label>الاسم<input type=text id=f_name></label><label>رقم الموبايل<input type=tel id=f_phone></label><label>العنوان<input type=text id=f_address></label>
 <label>الجهاز<input type=text id=f_device></label><div id=vrow style="display:none"><label>المنطقة<input type=text id=f_area></label><label>الميعاد المناسب<input type=text id=f_time></label></div><label>العطل<textarea id=f_fault rows=2></textarea></label>
 <label>الحالة<input type=text id=f_status list=stl></label><datalist id=stl><option value="تحت الفحص"><option value="بتتصلح"><option value="مستني قطعة غيار"><option value="جاهز للاستلام"><option value="تم التسليم"><option value="طلب جديد"><option value="تم تحديد الميعاد"><option value="في الطريق"><option value="تمت المعاينة"><option value="تم الإصلاح"><option value="تم الإلغاء"></datalist>
@@ -82,7 +82,7 @@ function sess(r){if(r&&r.error==="session"){localStorage.removeItem("ar_tok");TO
 function load(){call("list",[TOK]).then(function(r){if(!sess(r))return;LIST=r.r||[];render()}).catch(function(){$("list").textContent="مفيش اتصال، حاول تاني"})}
 function norm(s){return String(s||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\s\-]/g,"").toLowerCase()}
 function render(){var q=norm($("q").value),l=LIST,idx=[];l.forEach(function(c,i){if(c.cancelled&&!$("sc").checked)return;if(!q||norm([c.code,c.phone,c.address,c.name,c.device,c.fault,c.area].join(" ")).indexOf(q)>=0)idx.push(i)});$("qn").textContent=q?idx.length+" نتيجة":"";var dc=l.filter(function(c){return c.dups&&c.dups.length&&!c.cancelled}).length;$("dn").style.display=dc?"block":"none";$("dn").textContent=dc?"فيه "+dc+" حالات مكررة (متعلّم عليها ⚠)، تقدر تلغي واحدة منهم":"";
-$("list").innerHTML=idx.length?idx.map(function(i){var c=l[i];var dp=c.dups&&c.dups.length&&!c.cancelled;return "<div class='cu"+(CUR==c.code?" sel":"")+"' style='"+(c.cancelled?"opacity:.55;":"")+(dp?"border-color:#d98c00;background:#fffaf0;":"")+"' onclick='pick("+i+")'>"+(dp?"<div style=\"color:#8a5a00;font-size:13px;font-weight:bold;margin-bottom:4px\">⚠ مكرر: "+c.dups.map(function(d){return esc(d.why)+" (كود "+d.code+")"}).join("، ")+"</div>":"")+(c.visit?"<span style=\"background:#1E7B5A;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;margin-left:6px\">زيارة منزلية</span>":"")+"<b>"+esc(c.name)+"</b> - "+esc(c.device)+(c.visit&&c.area?" - "+esc(c.area):"")+"<small>الكود: "+c.code+" | "+esc(c.status)+(c.approved?" | موافق":"")+"</small><button class='btn s' style='padding:9px;font-size:14px' onclick='event.stopPropagation();editC(\""+c.code+"\")'>تعديل البيانات</button><a class='btn w' style='padding:9px;font-size:14px'"+(waBizUa()?"":" target='_blank'")+" onclick='event.stopPropagation()' href='"+waHref(c.wa)+"'>إرسال رابط المتابعة على واتساب</a>"+(c.cancelled?"<button class='btn s' onclick='event.stopPropagation();canc(\""+c.code+"\",0)'>استرجاع</button>":"<button class='btn s' style='background:#8a2d1a' onclick='event.stopPropagation();canc(\""+c.code+"\",1)'>إلغاء (ملغي)</button>")+"</div>"}).join(""):"مفيش نتائج"}
+$("list").innerHTML=idx.length?idx.map(function(i){var c=l[i];var dp=c.dups&&c.dups.length&&!c.cancelled;return "<div class='cu"+(CUR==c.code?" sel":"")+"' style='"+(c.cancelled?"opacity:.55;":"")+(dp?"border-color:#d98c00;background:#fffaf0;":"")+"' onclick='pick("+i+")'>"+(dp?"<div style=\"color:#8a5a00;font-size:13px;font-weight:bold;margin-bottom:4px\">⚠ مكرر: "+c.dups.map(function(d){return esc(d.why)+" (كود "+d.code+")"}).join("، ")+"</div>":"")+(c.visit?"<span style=\"background:#1E7B5A;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;margin-left:6px\">زيارة منزلية</span>":"")+"<b>"+esc(c.name)+"</b> - "+esc(c.device)+(c.visit&&c.area?" - "+esc(c.area):"")+"<small>الكود: "+c.code+" | "+esc(c.status)+stLine(c)+"</small><button class='btn s' style='padding:9px;font-size:14px' onclick='event.stopPropagation();editC(\""+c.code+"\")'>تعديل البيانات</button><a class='btn w' style='padding:9px;font-size:14px'"+(waBizUa()?"":" target='_blank'")+" onclick='event.stopPropagation()' href='"+waHref(c.wa)+"'>إرسال رابط المتابعة على واتساب</a>"+(c.cancelled?"<button class='btn s' onclick='event.stopPropagation();canc(\""+c.code+"\",0)'>استرجاع</button>":"<button class='btn s' style='background:#8a2d1a' onclick='event.stopPropagation();canc(\""+c.code+"\",1)'>إلغاء (ملغي)</button>")+"</div>"}).join(""):"مفيش نتائج"}
 function canc(code,on){if(on&&!confirm("تعليم الطلب ده ملغي وإخفاؤه من القايمة؟ (مش بيتمسح)"))return;call("cancel",[TOK,code,!!on]).then(function(r){if(sess(r))load()})}
 function pick(i){var code=LIST[i].code,name=LIST[i].name;CUR=code;$("up").style.display="block";$("ut").textContent="صور العميل: "+name+" ("+code+")";
 $("ty").innerHTML=Object.keys(LABELS).map(function(k){return "<option value="+k+">"+LABELS[k]+"</option>"}).join("");load();photos();$("up").scrollIntoView({behavior:"smooth"})}
@@ -99,9 +99,33 @@ shrink(fs[i++],function(d){call("upload",[TOK,CUR,t,d]).then(function(r){if(!ses
 function logout(){call("logout",[TOK]).then(function(){localStorage.removeItem("ar_tok");TOK=null;showLogin("")}).catch(function(){localStorage.removeItem("ar_tok");showLogin("")})}
 function revokeAll(){if(!confirm("تخرج من كل الأجهزة؟"))return;call("revokeall",[TOK]).then(function(){localStorage.removeItem("ar_tok");TOK=null;showLogin("تم الخروج من كل الأجهزة")})}
 var EC=null,FF=["name","phone","address","device","fault","status","price","paid","parts","notes","area","time"];
-function editC(code){EC=code;$("es").textContent="";$("ed").style.display="block";$("et").textContent=code?"تعديل بيانات العميل":"عميل جديد";
+function stLine(c){
+  var ap=String(c.approvedText||""), pd=String(c.pdText||""), seen=String(c.seen||"");
+  var s=" | "+((seen||ap)?"شاف":"ما شافش");
+  if(pd.indexOf("سعر موافق")===0)s+=" | ✅ وافق السعر";
+  else if(pd.indexOf("سعر مرفوض")===0)s+=" | ❌ رفض السعر";
+  else if(String(c.price||"")!=="")s+=" | ⏳ مستني رد السعر";
+  return s;
+}
+function stBox(o){
+  var seen=String(o.seen||""), sp=String(o.seenPrice||""), ap=String(o.approvedText||""), pd=String(o.priceText||""), pr=String(o.price||"");
+  var rows=[];
+  rows.push(["شاف صفحته", seen?("✅ "+seen):(ap?"✅ شافها ووافق على الشروط":"⏳ لسه ما فتحش"), (seen||ap)?"#1E7B5A":"#8a5a00"]);
+  rows.push(["وافق على الشروط", ap?("✅ "+ap):"⏳ لسه ما وافقش", ap?"#1E7B5A":"#8a5a00"]);
+  var t,col;
+  if(pd.indexOf("سعر موافق")===0){t="✅ "+pd;col="#1E7B5A";}
+  else if(pd.indexOf("سعر مرفوض")===0){t="❌ "+pd;col="#b00020";}
+  else if(pr!==""){t=sp?"⏳ شاف السعر ولسه ما ردّش":"⏳ لسه ما شافش السعر";col="#8a5a00";}
+  else {t="— السعر لسه ما اتحددش";col="#777";}
+  rows.push(["السعر", t, col]);
+  var h="<div style='border:2px solid #e3d6cc;border-radius:12px;padding:10px 12px;margin:6px 0 12px;background:#fbf6f1'><div style='font-weight:bold;color:#E2501F;margin-bottom:2px'>حالة العميل</div>";
+  rows.forEach(function(x){h+="<div class=row style='padding:8px 0'><span>"+x[0]+"</span><b style='color:"+x[2]+";font-size:15px'>"+esc(x[1])+"</b></div>"});
+  h+="</div>";
+  return h;
+}
+function editC(code){EC=code;$("es").textContent="";$("ed").style.display="block";$("et").textContent=code?"تعديل بيانات العميل":"عميل جديد";$("stbox").innerHTML="";$("stbox").style.display="none";
 FF.forEach(function(k){$("f_"+k).value=""});$("vrow").style.display="none";if(!code){$("f_status").value="تحت الفحص";$("ed").scrollIntoView({behavior:"smooth"});return}
-call("get",[TOK,code]).then(function(r){if(!sess(r))return;r=r.r;if(!r||r.error){$("es").textContent="حصل خطأ";return}FF.forEach(function(k){$("f_"+k).value=r[k]||""});$("vrow").style.display=r.visit?"block":"none";$("ed").scrollIntoView({behavior:"smooth"})})}
+call("get",[TOK,code]).then(function(r){if(!sess(r))return;r=r.r;if(!r||r.error){$("es").textContent="حصل خطأ";return}FF.forEach(function(k){$("f_"+k).value=r[k]||""});$("stbox").innerHTML=stBox(r);$("stbox").style.display="block";$("vrow").style.display=r.visit?"block":"none";$("ed").scrollIntoView({behavior:"smooth"})})}
 function saveC(){var d={};FF.forEach(function(k){d[k]=$("f_"+k).value});$("es").style.color="#555";$("es").textContent="جاري الحفظ...";
 call("save",[TOK,EC,d]).then(function(r){if(!sess(r))return;if(r.error){$("es").style.color="";$("es").textContent=r.error;return}var nm=d.name,ph=d.phone,ec=EC;$("ed").style.display="none";$("us").textContent="";call("list",[TOK]).then(function(x){if(!sess(x))return;LIST=x.r||[];render();var code=ec||(r.code)||(r.r&&r.r.code);if(!code){for(var i=LIST.length-1;i>=0;i--){if(LIST[i].name==nm&&norm(LIST[i].phone)==norm(ph)){code=LIST[i].code}}}if(code){pickCode(code);$("us").style.color="#1E7B5A";$("us").textContent="تم حفظ العميل ✅ ضيف الصور من هنا"}})}).catch(function(){$("es").style.color="";$("es").textContent="فشل الحفظ، حاول تاني"})}
 function loadAds(){call("adlist",[TOK]).then(function(r){if(!sess(r))return;var l=r.r||[];$("adl").innerHTML=l.length?l.map(function(a){return "<div class=cu><b>"+esc(a.title||"(بدون عنوان)")+"</b><small>"+esc(a.date)+" | "+esc(a.type||"رابط")+(a.visible?"":" | مخفي")+"</small><button class='btn s' onclick='adVis("+a.row+","+(a.visible?0:1)+")'>"+(a.visible?"إخفاء":"إظهار")+"</button><button class='btn s' onclick='adDel("+a.row+")'>مسح</button></div>"}).join(""):"مفيش إعلانات"})}
