@@ -100,22 +100,22 @@ function logout(){call("logout",[TOK]).then(function(){localStorage.removeItem("
 function revokeAll(){if(!confirm("تخرج من كل الأجهزة؟"))return;call("revokeall",[TOK]).then(function(){localStorage.removeItem("ar_tok");TOK=null;showLogin("تم الخروج من كل الأجهزة")})}
 var EC=null,FF=["name","phone","address","device","fault","status","price","paid","parts","notes","area","time"];
 function stLine(c){
-  var ap=String(c.approvedText||""), pd=String(c.pdText||""), seen=String(c.seen||"");
-  var s=" | "+((seen||ap)?"شاف":"ما شافش");
+  var ap=c.approved?1:0, pd=String(c.pdText||""), seen=String(c.seen||""), sp=String(c.seenPrice||"");
+  var s=" | "+((seen||ap)?"شاف":"مفيش فتح مسجّل");
   if(pd.indexOf("سعر موافق")===0)s+=" | ✅ وافق السعر";
   else if(pd.indexOf("سعر مرفوض")===0)s+=" | ❌ رفض السعر";
-  else if(String(c.price||"")!=="")s+=" | ⏳ مستني رد السعر";
+  else if(String(c.price||"")!=="")s+=" | "+(sp?"⏳ مستني رد السعر":"مفيش مشاهدة للسعر مسجّلة");
   return s;
 }
 function stBox(o){
   var seen=String(o.seen||""), sp=String(o.seenPrice||""), ap=String(o.approvedText||""), pd=String(o.priceText||""), pr=String(o.price||"");
   var rows=[];
-  rows.push(["شاف صفحته", seen?("✅ "+seen):(ap?"✅ شافها ووافق على الشروط":"⏳ لسه ما فتحش"), (seen||ap)?"#1E7B5A":"#8a5a00"]);
+  rows.push(["شاف صفحته", seen?("✅ "+seen):(ap?"✅ شافها ووافق على الشروط":"مفيش فتح مسجّل"), (seen||ap)?"#1E7B5A":"#8a5a00"]);
   rows.push(["وافق على الشروط", ap?("✅ "+ap):"⏳ لسه ما وافقش", ap?"#1E7B5A":"#8a5a00"]);
   var t,col;
   if(pd.indexOf("سعر موافق")===0){t="✅ "+pd;col="#1E7B5A";}
   else if(pd.indexOf("سعر مرفوض")===0){t="❌ "+pd;col="#b00020";}
-  else if(pr!==""){t=sp?"⏳ شاف السعر ولسه ما ردّش":"⏳ لسه ما شافش السعر";col="#8a5a00";}
+  else if(pr!==""){t=sp?"⏳ شاف السعر ولسه ما ردّش":"مفيش مشاهدة للسعر مسجّلة";col="#8a5a00";}
   else {t="— السعر لسه ما اتحددش";col="#777";}
   rows.push(["السعر", t, col]);
   var h="<div style='border:2px solid #e3d6cc;border-radius:12px;padding:10px 12px;margin:6px 0 12px;background:#fbf6f1'><div style='font-weight:bold;color:#E2501F;margin-bottom:2px'>حالة العميل</div>";
